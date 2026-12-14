@@ -1,9 +1,10 @@
 import urllib.parse
 import httpx
 import flet as ft
+import flet_audio as fta
+import flet_audio_recorder as ftar
 
-# Базовый адрес вашего сервера (замените на ваш адрес с Render)
-BASE_URL = "https://english-trainer-api-d80q.onrender.com"
+BASE_URL = "https://onrender.com"
 
 def main(page: ft.Page):
     page.title = "English Voice Trainer"
@@ -14,16 +15,14 @@ def main(page: ft.Page):
     is_recording = False
     audio_path = "user_answer.wav"
 
-    audio_recorder = ft.AudioRecorder(
-        audio_encoder=ft.AudioEncoder.WAV
+    audio_recorder = ftar.AudioRecorder(
+        audio_encoder=ftar.AudioEncoder.WAV
     )
-    page.overlay.append(audio_recorder)
 
-    tts_player = ft.Audio(
+    tts_player = fta.Audio(
         src="https://github.com",
         autoplay=False
     )
-    page.overlay.append(tts_player)
 
     level_dropdown = ft.Dropdown(
         label="Уровень",
@@ -75,7 +74,7 @@ def main(page: ft.Page):
 
     status_text = ft.Text("Нажмите кнопку ниже и ответьте на вопрос вслух", color=ft.Colors.GREY_700)
     progress_ring = ft.ProgressRing(visible=False)
-    
+
     recognized_box = ft.Container(
         content=ft.Column([
             ft.Text("Вы сказали:", weight=ft.FontWeight.BOLD, color=ft.Colors.BLUE_700),
@@ -145,21 +144,21 @@ def main(page: ft.Page):
             progress_ring.visible = False
             page.update()
 
-    level_dropdown.on_change = fetch_new_question
-    topic_dropdown.on_change = fetch_new_question
+    level_dropdown.on_select = fetch_new_question
+    topic_dropdown.on_select = fetch_new_question
 
     async def toggle_record(e):
         nonlocal is_recording
 
         if not is_recording:
-            has_permission = await audio_recorder.has_permission_async()
+            has_permission = await audio_recorder.has_permission()
             if not has_permission:
                 status_text.value = "Нет доступа к микрофону! Разрешите запись в настройках."
                 page.update()
                 return
 
             is_recording = True
-            record_btn.text = "Остановить и проверить"
+            record_btn.content = ft.Text("Остановить и проверить")
             record_btn.icon = ft.Icons.STOP
             record_btn.bgcolor = ft.Colors.RED_600
             next_btn.disabled = True
@@ -171,10 +170,10 @@ def main(page: ft.Page):
             feedback_markdown.value = ""
             page.update()
 
-            await audio_recorder.start_recording_async(audio_path)
+            await audio_recorder.start_recording(audio_path)
         else:
             is_recording = False
-            record_btn.text = "Записать ответ"
+            record_btn.content = ft.Text("Записать ответ")
             record_btn.icon = ft.Icons.MIC
             record_btn.bgcolor = ft.Colors.BLUE_600
             record_btn.disabled = True
@@ -182,7 +181,7 @@ def main(page: ft.Page):
             status_text.value = "⏳ Распознаю речь и проверяю ошибки..."
             page.update()
 
-            saved_path = await audio_recorder.stop_recording_async()
+            saved_path = await audio_recorder.stop_recording()
 
             try:
                 async with httpx.AsyncClient(timeout=60.0) as client:
@@ -212,8 +211,8 @@ def main(page: ft.Page):
                 progress_ring.visible = False
                 page.update()
 
-    record_btn = ft.ElevatedButton(
-        text="Записать ответ",
+    record_btn = ft.Button(
+        content=ft.Text("Записать ответ"),
         icon=ft.Icons.MIC,
         bgcolor=ft.Colors.BLUE_600,
         color=ft.Colors.WHITE,
@@ -222,7 +221,7 @@ def main(page: ft.Page):
     )
 
     next_btn = ft.OutlinedButton(
-        text="Другой вопрос",
+        content=ft.Text("Другой вопрос"),
         icon=ft.Icons.REFRESH,
         height=50,
         on_click=fetch_new_question
@@ -250,4 +249,4 @@ def main(page: ft.Page):
         ft.Container(content=feedback_markdown, padding=10)
     )
 
-ft.app(target=main)
+ft.run(main)
