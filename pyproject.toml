@@ -1,0 +1,14 @@
+[project]
+name = "english-voice-trainer"
+version = "0.1.0"
+description = "AI English Speaking Coach"
+dependencies = [
+    "flet",
+    "httpx"
+]
+
+[tool.flet.android]
+permission = [
+    "android.permission.RECORD_AUDIO",
+    "android.permission.INTERNET"
+]
