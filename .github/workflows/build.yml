@@ -32,12 +32,18 @@ jobs:
       - name: Build APK
         run: |
           if [ -d "mobile_app" ]; then cd mobile_app; fi
-          yes | flet build apk --debug
+          yes | flet build apk
+
+      - name: Sign APK
+        run: |
+          APK_PATH=$(find . -name "app-release.apk" | head -n 1)
+          keytool -genkey -v -keystore release.keystore -alias my-key -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=App, OU=Dev, O=Org, L=City, S=State, C=US"
+          APKSIGNER=$(find $ANDROID_HOME/build-tools -name "apksigner" | sort -V | tail -n 1)
+          $APKSIGNER sign --ks release.keystore --ks-pass pass:123456 --key-pass pass:123456 --out app-signed.apk "$APK_PATH"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug
-          path: "**/app-debug.apk"
-
+          name: app-signed
+          path: app-signed.apk
 
