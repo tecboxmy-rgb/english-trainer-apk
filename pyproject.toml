@@ -3,10 +3,11 @@ name = "english-voice-trainer"
 version = "0.1.0"
 description = "AI English Speaking Coach"
 dependencies = [
-    "flet==0.28.3",
+    "flet",
+    "flet-audio",
+    "flet-audio-recorder",
     "httpx"
 ]
 
-[tool.flet.android.permission]
-"android.permission.RECORD_AUDIO" = true
-"android.permission.INTERNET" = true
+[tool.flet.android]
+permission = { "android.permission.RECORD_AUDIO" = true, "android.permission.INTERNET" = true }
