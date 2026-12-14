@@ -3,7 +3,7 @@ import httpx
 import flet as ft
 
 # Базовый адрес вашего сервера (замените на ваш адрес с Render)
-BASE_URL = "http://127.0.0.1:8000"
+BASE_URL = "https://english-trainer-api-d80q.onrender.com"
 
 def main(page: ft.Page):
     page.title = "English Voice Trainer"
