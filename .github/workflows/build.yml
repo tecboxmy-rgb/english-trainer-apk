@@ -32,7 +32,8 @@ jobs:
       - name: Build APK
         run: |
           if [ -d "mobile_app" ]; then cd mobile_app; fi
-          yes | flet build apk
+          yes | flet build apk --debug
+
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
